@@ -1,0 +1,1581 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Daily Habits — Vivo-Style Habit Tracker</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="icon-192.png" type="image/png" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <meta name="theme-color" content="#415fff" />
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --card: #ffffff;
+      --subcard: #f7f9fc;
+      --text: #151822;
+      --muted: #7c8496;
+      --border: #eaedf5;
+      --border-strong: #cdd3e1;
+      --input-bg: #f4f6fb;
+      --dot-bg: #edf0f7;
+      --accent: #415fff;
+      --accent-soft: #eef2ff;
+      --heat-1: #ced9ff;
+      --heat-2: #92abff;
+      --heat-3: #5d7dff;
+      --heat-4: #415fff;
+      --shadow: 0 10px 30px rgba(25, 38, 85, 0.06);
+      --overlay: rgba(15, 20, 35, 0.45);
+    }
+    body.dark {
+      --bg: #0c0e14;
+      --card: #161922;
+      --subcard: #1e222e;
+      --text: #f3f5fa;
+      --muted: #8b93a7;
+      --border: #252a38;
+      --border-strong: #3c4357;
+      --input-bg: #1e222e;
+      --dot-bg: #262b3a;
+      --accent: #5b76ff;
+      --accent-soft: rgba(91, 118, 255, 0.16);
+      --heat-1: #232d52;
+      --heat-2: #2e4185;
+      --heat-3: #3e58c4;
+      --heat-4: #5b76ff;
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+      --overlay: rgba(0, 0, 0, 0.65);
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      margin: 0;
+      padding: 24px 14px 88px;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+    .app {
+      max-width: 500px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .card {
+      background: var(--card);
+      border-radius: 24px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 4px 0;
+    }
+    .title-group h1 {
+      margin: 0;
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: -0.4px;
+    }
+    .subtitle { font-size: 13px; color: var(--muted); margin-top: 2px; }
+    .icon-btn {
+      width: 42px;
+      height: 42px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 50%;
+      font-size: 18px;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.15s ease;
+    }
+    .icon-btn:active { transform: scale(0.92); }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    .stat-box {
+      background: var(--card);
+      border-radius: 20px;
+      padding: 14px 10px;
+      text-align: center;
+      box-shadow: var(--shadow);
+    }
+    .stat-value { font-size: 20px; font-weight: 700; }
+    .stat-label { font-size: 11px; color: var(--muted); margin-top: 4px; font-weight: 500; }
+    .celebration {
+      display: none;
+      background: linear-gradient(135deg, #415fff, #6a82ff);
+      color: #ffffff;
+      border-radius: 20px;
+      padding: 14px 18px;
+      font-size: 14px;
+      font-weight: 600;
+      text-align: center;
+      box-shadow: 0 8px 20px rgba(65, 95, 255, 0.28);
+      animation: popIn 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .celebration.show { display: block; }
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.94) translateY(-4px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .input-row { display: flex; gap: 8px; }
+    .input-row input {
+      flex: 1;
+      min-width: 0;
+      padding: 11px 14px;
+      font-size: 15px;
+      background: var(--input-bg);
+      color: var(--text);
+      border: 1px solid transparent;
+      border-radius: 14px;
+      outline: none;
+    }
+    .input-row input:focus { border-color: var(--accent); }
+    .primary-btn {
+      padding: 11px 18px;
+      font-size: 15px;
+      font-weight: 600;
+      background: linear-gradient(135deg, #415fff, #6382ff);
+      color: #ffffff;
+      border: none;
+      border-radius: 14px;
+      cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.2s ease;
+    }
+    .primary-btn:active { transform: scale(0.95); }
+    .options-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .options-row select {
+      padding: 7px 10px;
+      font-size: 13px;
+      background: var(--input-bg);
+      color: var(--text);
+      border: none;
+      border-radius: 12px;
+      outline: none;
+    }
+    .color-picker {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-left: auto;
+    }
+    .color-dot {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      cursor: pointer;
+      padding: 0;
+      transition: transform 0.15s ease;
+    }
+    .color-dot.selected {
+      outline: 2px solid var(--text);
+      outline-offset: 2px;
+      transform: scale(1.08);
+    }
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 16px 0 8px;
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+    .progress-bar {
+      height: 8px;
+      background: var(--dot-bg);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #415fff, #22c55e);
+      border-radius: 999px;
+      transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .filter-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 16px; }
+    .filter-tab {
+      padding: 6px 14px;
+      font-size: 13px;
+      font-weight: 500;
+      background: var(--subcard);
+      color: var(--muted);
+      border: none;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .filter-tab.active { background: var(--accent); color: #ffffff; }
+    ul { padding: 0; margin: 14px 0 0; display: flex; flex-direction: column; gap: 10px; }
+    li {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 14px;
+      background: var(--subcard);
+      border-radius: 18px;
+      border-left: 4px solid var(--habit-color, var(--accent));
+      font-size: 15px;
+      list-style: none;
+    }
+    .empty-msg {
+      text-align: center;
+      color: var(--muted);
+      font-size: 14px;
+      padding: 20px 0;
+    }
+    .habit-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .habit-left { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; }
+    .habit-right { display: flex; align-items: center; gap: 2px; flex-shrink: 0; }
+    .vivo-check {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 2px solid var(--border-strong);
+      background: transparent;
+      cursor: pointer;
+      position: relative;
+      flex-shrink: 0;
+      transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .vivo-check:checked {
+      background: var(--habit-color, var(--accent));
+      border-color: transparent;
+    }
+    .vivo-check:checked::after {
+      content: "";
+      position: absolute;
+      left: 6px;
+      top: 2px;
+      width: 5px;
+      height: 10px;
+      border: solid #ffffff;
+      border-width: 0 2px 2px 0;
+      transform: rotate(45deg);
+    }
+    .habit-emoji { font-size: 17px; }
+    .habit-name { font-weight: 500; word-break: break-word; }
+    .done .habit-name { text-decoration: line-through; color: var(--muted); }
+    .cat-tag {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .streak { font-size: 13px; font-weight: 600; color: #f59e0b; margin-right: 4px; }
+    .goal-badge {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--dot-bg);
+      color: var(--muted);
+      margin-right: 4px;
+    }
+    .goal-badge.met { background: rgba(34, 197, 94, 0.16); color: #16a34a; }
+    .edit-btn, .delete-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 4px 6px;
+      border-radius: 8px;
+    }
+    .edit-btn { color: var(--muted); font-size: 14px; }
+    .delete-btn { color: #ef4444; font-size: 18px; }
+    .week-dots { display: flex; gap: 6px; padding-left: 30px; flex-wrap: wrap; }
+    .day-dot {
+      width: 28px;
+      height: 28px;
+      border: none;
+      border-radius: 50%;
+      background: var(--dot-bg);
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+      transition: transform 0.15s ease, background 0.2s ease;
+    }
+    .day-dot:active { transform: scale(0.9); }
+    .day-dot.completed { background: var(--habit-color, var(--accent)); color: #ffffff; }
+    .day-dot.today { outline: 2px solid var(--habit-color, var(--accent)); outline-offset: 2px; }
+
+    /* 30-Day Heatmap */
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+    .card-header h2 { margin: 0; font-size: 16px; font-weight: 700; }
+    .heatmap-legend {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .legend-dot { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+    .heatmap-grid {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      gap: 6px;
+    }
+    .heat-cell {
+      aspect-ratio: 1;
+      border: none;
+      border-radius: 8px;
+      background: var(--dot-bg);
+      cursor: pointer;
+      padding: 0;
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.15s ease;
+    }
+    .heat-cell:hover { transform: scale(1.08); }
+    .heat-cell.level-1 { background: var(--heat-1); color: var(--text); }
+    .heat-cell.level-2 { background: var(--heat-2); color: #ffffff; }
+    .heat-cell.level-3 { background: var(--heat-3); color: #ffffff; }
+    .heat-cell.level-4 { background: var(--heat-4); color: #ffffff; }
+    .heat-cell.selected-day { outline: 2px solid var(--text); outline-offset: 1px; }
+    .heatmap-hint { font-size: 12px; color: var(--muted); margin-top: 10px; }
+
+    /* Mood, Daily Notes & AI */
+    .notes-header input[type="date"] {
+      padding: 6px 10px;
+      font-size: 13px;
+      background: var(--input-bg);
+      color: var(--text);
+      border: none;
+      border-radius: 12px;
+      outline: none;
+    }
+    .mood-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .mood-btn {
+      flex: 1;
+      padding: 8px 4px;
+      background: var(--subcard);
+      border: 2px solid transparent;
+      border-radius: 14px;
+      font-size: 20px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .mood-btn:active { transform: scale(0.92); }
+    .mood-btn.selected {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      transform: translateY(-2px);
+    }
+    .day-summary {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 10px;
+      line-height: 1.45;
+    }
+    .ai-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .ai-btn {
+      flex: 1;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      background: linear-gradient(135deg, #415fff, #7c5cff);
+      color: #ffffff;
+      border: none;
+      border-radius: 14px;
+      cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.2s ease;
+    }
+    .ai-btn:disabled { opacity: 0.6; cursor: wait; }
+    .ai-btn:active { transform: scale(0.97); }
+    .key-btn {
+      padding: 10px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      background: var(--subcard);
+      color: var(--muted);
+      border: none;
+      border-radius: 14px;
+      cursor: pointer;
+    }
+    textarea {
+      width: 100%;
+      padding: 12px 14px;
+      font-family: inherit;
+      font-size: 14px;
+      background: var(--input-bg);
+      color: var(--text);
+      border: 1px solid transparent;
+      border-radius: 16px;
+      resize: vertical;
+      outline: none;
+      line-height: 1.5;
+    }
+    textarea:focus { border-color: var(--accent); }
+    .note-status {
+      font-size: 12px;
+      color: #22c55e;
+      min-height: 16px;
+      margin-top: 6px;
+      text-align: right;
+      font-weight: 500;
+    }
+    .weekly-output {
+      margin-top: 4px;
+      padding: 14px;
+      background: var(--subcard);
+      border-radius: 16px;
+      font-size: 14px;
+      line-height: 1.55;
+      color: var(--text);
+      white-space: pre-wrap;
+    }
+    .weekly-output.empty { color: var(--muted); }
+    .backup-row { display: flex; gap: 10px; }
+    .secondary-btn {
+      flex: 1;
+      padding: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      background: var(--card);
+      color: var(--text);
+      border: none;
+      border-radius: 16px;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+      transition: transform 0.15s ease;
+    }
+    .secondary-btn:active { transform: scale(0.97); }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%) translateY(90px);
+      background: #1f2433;
+      color: #ffffff;
+      padding: 12px 18px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 14px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 40;
+      transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .toast button {
+      background: none;
+      border: none;
+      color: #7c96ff;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    /* Vivo-style In-Page Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: var(--overlay);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      width: 100%;
+      max-width: 380px;
+      background: var(--card);
+      border-radius: 24px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+    .modal-card h3 { margin: 0 0 8px; font-size: 18px; font-weight: 700; }
+    .modal-card p { margin: 0 0 14px; font-size: 13px; color: var(--muted); line-height: 1.45; }
+    .modal-card input {
+      width: 100%;
+      padding: 11px 14px;
+      font-size: 14px;
+      background: var(--input-bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      outline: none;
+      margin-bottom: 14px;
+    }
+    .modal-card input:focus { border-color: var(--accent); }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; }
+    .modal-cancel {
+      padding: 9px 14px;
+      font-size: 14px;
+      font-weight: 600;
+      background: var(--subcard);
+      color: var(--muted);
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="header">
+      <div class="title-group">
+        <h1>Daily Habits</h1>
+        <div id="todayLabel" class="subtitle"></div>
+      </div>
+      <button id="themeBtn" class="icon-btn" type="button" title="Toggle dark mode">🌙</button>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-box">
+        <div id="statToday" class="stat-value">0/0</div>
+        <div class="stat-label">Today</div>
+      </div>
+      <div class="stat-box">
+        <div id="statWeek" class="stat-value">0%</div>
+        <div class="stat-label">7-Day Goal</div>
+      </div>
+      <div class="stat-box">
+        <div id="statBest" class="stat-value">🔥 0</div>
+        <div class="stat-label">Best Streak</div>
+      </div>
+    </div>
+
+    <div id="celebrationBanner" class="celebration">
+      🎉 All habits completed for today! Amazing consistency!
+    </div>
+
+    <div class="card">
+      <div class="input-row">
+        <input id="habitInput" type="text" placeholder="Add a new habit..." />
+        <button id="addBtn" class="primary-btn" type="button">Add</button>
+      </div>
+
+      <div class="options-row">
+        <select id="emojiSelect" title="Habit icon">
+          <option value="✨">✨</option>
+          <option value="💧">💧</option>
+          <option value="🏃">🏃</option>
+          <option value="💪">💪</option>
+          <option value="📚">📚</option>
+          <option value="🧘">🧘</option>
+          <option value="🥗">🥗</option>
+          <option value="😴">😴</option>
+          <option value="💻">💻</option>
+          <option value="🎯">🎯</option>
+        </select>
+        <select id="categorySelect" title="Category">
+          <option value="General">General</option>
+          <option value="Morning">Morning</option>
+          <option value="Evening">Evening</option>
+          <option value="Health">Health</option>
+        </select>
+        <select id="goalSelect" title="Weekly target">
+          <option value="7">Daily (7/wk)</option>
+          <option value="5">5x / week</option>
+          <option value="4">4x / week</option>
+          <option value="3">3x / week</option>
+          <option value="2">2x / week</option>
+          <option value="1">1x / week</option>
+        </select>
+        <div id="colorPicker" class="color-picker"></div>
+      </div>
+
+      <div class="progress-header">
+        <span id="progressText"></span>
+        <span id="progressPercent"></span>
+      </div>
+      <div class="progress-bar">
+        <div id="progressFill" class="progress-fill"></div>
+      </div>
+
+      <div id="filterTabs" class="filter-tabs"></div>
+
+      <ul id="habitList"></ul>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h2>Last 30 Days</h2>
+        <div class="heatmap-legend">
+          <span>Less</span>
+          <span class="legend-dot" style="background: var(--dot-bg);"></span>
+          <span class="legend-dot" style="background: var(--heat-1);"></span>
+          <span class="legend-dot" style="background: var(--heat-2);"></span>
+          <span class="legend-dot" style="background: var(--heat-3);"></span>
+          <span class="legend-dot" style="background: var(--heat-4);"></span>
+          <span>More</span>
+        </div>
+      </div>
+      <div id="heatmapGrid" class="heatmap-grid"></div>
+      <div class="heatmap-hint">Tap any day to view its mood, summary, and AI note below.</div>
+    </div>
+
+    <div id="notesCard" class="card">
+      <div class="card-header notes-header">
+        <h2>Daily Summary & Notes</h2>
+        <input id="noteDate" type="date" />
+      </div>
+      <div id="moodRow" class="mood-row"></div>
+      <div id="daySummary" class="day-summary"></div>
+      <div class="ai-row">
+        <button id="aiBtn" class="ai-btn" type="button">✨ Generate AI Note</button>
+        <button id="keyBtn" class="key-btn" type="button" title="Add Gemini API key">⚙️ AI Key</button>
+      </div>
+      <textarea id="dailyNote" rows="3" placeholder="Write a note about your day or tap Generate AI Note..."></textarea>
+      <div id="noteStatus" class="note-status"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h2>Weekly AI Review</h2>
+        <button id="weeklyBtn" class="ai-btn" type="button" style="flex: 0 0 auto; padding: 8px 14px;">
+          ✨ Review 7 Days
+        </button>
+      </div>
+      <div id="weeklyReviewBox" class="weekly-output empty">
+        Tap "Review 7 Days" for an AI summary of your past week's habits and mood trends.
+      </div>
+    </div>
+
+    <div class="backup-row">
+      <button id="exportBtn" class="secondary-btn" type="button">Export Backup</button>
+      <button id="importBtn" class="secondary-btn" type="button">Import Backup</button>
+      <input id="importFile" type="file" accept=".json" style="display: none;" />
+    </div>
+  </div>
+
+  <div id="toast" class="toast">
+    <span id="toastText"></span>
+    <button id="toastUndoBtn" type="button" style="display: none;">Undo</button>
+  </div>
+
+  <div id="editModal" class="modal-backdrop">
+    <div class="modal-card">
+      <h3>Rename Habit</h3>
+      <p>Update the habit name without losing your streak or history.</p>
+      <input id="editHabitInput" type="text" placeholder="Habit name..." />
+      <div class="modal-actions">
+        <button id="cancelEditBtn" class="modal-cancel" type="button">Cancel</button>
+        <button id="saveEditBtn" class="primary-btn" type="button">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="keyModal" class="modal-backdrop">
+    <div class="modal-card">
+      <h3>Gemini API Key</h3>
+      <p>Paste a key from Google AI Studio to power AI notes and weekly reviews. Stored privately in this browser only—leave blank to use offline Smart Summary mode.</p>
+      <input id="apiKeyInput" type="password" placeholder="AIza..." />
+      <div class="modal-actions">
+        <button id="cancelKeyBtn" class="modal-cancel" type="button">Cancel</button>
+        <button id="saveKeyBtn" class="primary-btn" type="button">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const CATEGORIES = ["All", "Morning", "Evening", "Health", "General"];
+    const COLORS = ["#415fff", "#10b981", "#f59e0b", "#ec4899", "#8b5cf6"];
+    const MOODS = [
+      { emoji: "😄", label: "Great" },
+      { emoji: "🙂", label: "Good" },
+      { emoji: "😐", label: "Okay" },
+      { emoji: "😔", label: "Low" },
+      { emoji: "😫", label: "Stressed" }
+    ];
+
+    const STARTER_HABITS = [
+      { name: "Drink 8 glasses of water", category: "Health", emoji: "💧", color: "#415fff", weeklyGoal: 7, history: [] },
+      { name: "Morning stretch (10 min)", category: "Morning", emoji: "🧘", color: "#10b981", weeklyGoal: 7, history: [] },
+      { name: "Workout session", category: "Health", emoji: "🏃", color: "#f59e0b", weeklyGoal: 3, history: [] },
+      { name: "Read 15 pages", category: "Evening", emoji: "📚", color: "#8b5cf6", weeklyGoal: 7, history: [] }
+    ];
+
+    function safeGet(key, fallback = null) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw === null ? fallback : raw;
+      } catch {
+        return fallback;
+      }
+    }
+
+    function safeSet(key, value) {
+      try {
+        localStorage.setItem(key, value);
+      } catch {
+        /* ignore storage errors */
+      }
+    }
+
+    function safeRemove(key) {
+      try {
+        localStorage.removeItem(key);
+      } catch {
+        /* ignore storage errors */
+      }
+    }
+
+    function safeParseJSON(raw, fallback) {
+      if (!raw) return fallback;
+      try {
+        return JSON.parse(raw);
+      } catch {
+        return fallback;
+      }
+    }
+
+    function formatDate(date) {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, "0");
+      const d = String(date.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function isNextDay(prevKey, currKey) {
+      const [y, m, d] = prevKey.split("-").map(Number);
+      const next = new Date(y, m - 1, d + 1);
+      return formatDate(next) === currKey;
+    }
+
+    const now = new Date();
+    const todayKey = formatDate(now);
+    document.getElementById("todayLabel").textContent = now.toLocaleDateString(undefined, {
+      weekday: "long",
+      month: "short",
+      day: "numeric"
+    });
+
+    function normalizeHabit(h) {
+      return {
+        name: String(h.name || "Untitled habit"),
+        category: h.category || "General",
+        emoji: h.emoji || "✨",
+        color: h.color || COLORS[0],
+        weeklyGoal: Math.min(7, Math.max(1, Number(h.weeklyGoal) || 7)),
+        history: Array.isArray(h.history) ? h.history : h.done ? [todayKey] : []
+      };
+    }
+
+    const storedHabitsRaw = safeGet("habits");
+    let habits = storedHabitsRaw === null
+      ? STARTER_HABITS.map(normalizeHabit)
+      : safeParseJSON(storedHabitsRaw, []).map(normalizeHabit);
+
+    let dailyNotes = safeParseJSON(safeGet("dailyNotes"), {});
+    let dailyMoods = safeParseJSON(safeGet("dailyMoods"), {});
+
+    let activeFilter = "All";
+    let selectedColor = COLORS[0];
+    let lastDeleted = null;
+    let toastTimer = null;
+    let editingIndex = null;
+
+    const noteDateInput = document.getElementById("noteDate");
+    noteDateInput.value = todayKey;
+
+    function showToast(message, withUndo = false) {
+      const toast = document.getElementById("toast");
+      const undoBtn = document.getElementById("toastUndoBtn");
+      document.getElementById("toastText").textContent = message;
+      undoBtn.style.display = withUndo ? "inline" : "none";
+      toast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove("show");
+        if (withUndo) lastDeleted = null;
+      }, 5000);
+    }
+
+    function applyTheme(theme) {
+      document.body.classList.toggle("dark", theme === "dark");
+      document.getElementById("themeBtn").textContent = theme === "dark" ? "☀️" : "🌙";
+    }
+
+    function toggleTheme() {
+      const next = document.body.classList.contains("dark") ? "light" : "dark";
+      safeSet("theme", next);
+      applyTheme(next);
+    }
+
+    function renderColorPicker() {
+      const picker = document.getElementById("colorPicker");
+      picker.innerHTML = "";
+      COLORS.forEach((color) => {
+        const dot = document.createElement("button");
+        dot.type = "button";
+        dot.className = "color-dot" + (selectedColor === color ? " selected" : "");
+        dot.style.background = color;
+        dot.title = "Pick accent color";
+        dot.addEventListener("click", () => {
+          selectedColor = color;
+          renderColorPicker();
+        });
+        picker.appendChild(dot);
+      });
+    }
+
+    function getLastNDays(n) {
+      const dayNames = ["S", "M", "T", "W", "T", "F", "S"];
+      const days = [];
+      for (let i = n - 1; i >= 0; i--) {
+        const d = new Date();
+        d.setDate(d.getDate() - i);
+        days.push({ key: formatDate(d), label: dayNames[d.getDay()], dayNum: d.getDate() });
+      }
+      return days;
+    }
+
+    function calculateStreak(history) {
+      let streak = 0;
+      const d = new Date();
+      if (!history.includes(formatDate(d))) {
+        d.setDate(d.getDate() - 1);
+      }
+      while (history.includes(formatDate(d))) {
+        streak++;
+        d.setDate(d.getDate() - 1);
+      }
+      return streak;
+    }
+
+    function calculateBestStreak(history) {
+      const sorted = [...new Set(history)].sort();
+      let best = 0;
+      let current = 0;
+      for (let i = 0; i < sorted.length; i++) {
+        if (i === 0 || isNextDay(sorted[i - 1], sorted[i])) {
+          current++;
+        } else {
+          current = 1;
+        }
+        best = Math.max(best, current);
+      }
+      return best;
+    }
+
+    function getHeatLevel(doneCount, total) {
+      if (total === 0 || doneCount === 0) return 0;
+      const ratio = doneCount / total;
+      if (ratio < 0.34) return 1;
+      if (ratio < 0.67) return 2;
+      if (ratio < 1) return 3;
+      return 4;
+    }
+
+    function saveAndRender() {
+      safeSet("habits", JSON.stringify(habits));
+      renderHabits();
+    }
+
+    function renderFilters() {
+      const container = document.getElementById("filterTabs");
+      container.innerHTML = "";
+      CATEGORIES.forEach((cat) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "filter-tab" + (activeFilter === cat ? " active" : "");
+        btn.textContent = cat;
+        btn.addEventListener("click", () => {
+          activeFilter = cat;
+          renderHabits();
+        });
+        container.appendChild(btn);
+      });
+    }
+
+    function renderHeatmap() {
+      const grid = document.getElementById("heatmapGrid");
+      grid.innerHTML = "";
+
+      const selectedDate = noteDateInput.value || todayKey;
+      const days = getLastNDays(30);
+      const total = habits.length;
+
+      days.forEach((day) => {
+        const doneCount = habits.filter((h) => h.history.includes(day.key)).length;
+        const level = getHeatLevel(doneCount, total);
+        const mood = dailyMoods[day.key] ? ` • ${dailyMoods[day.key]}` : "";
+
+        const cell = document.createElement("button");
+        cell.type = "button";
+        cell.className = "heat-cell";
+        if (level > 0) cell.classList.add(`level-${level}`);
+        if (day.key === selectedDate) cell.classList.add("selected-day");
+        cell.textContent = day.dayNum;
+        cell.title = `${day.key}: ${doneCount}/${total} done${mood}`;
+        cell.addEventListener("click", () => {
+          noteDateInput.value = day.key;
+          loadNoteForDate();
+          document.getElementById("notesCard").scrollIntoView({
+            behavior: "smooth",
+            block: "nearest"
+          });
+        });
+        grid.appendChild(cell);
+      });
+    }
+
+    function renderMoods() {
+      const dateKey = noteDateInput.value || todayKey;
+      const currentMood = dailyMoods[dateKey] || "";
+      const row = document.getElementById("moodRow");
+      row.innerHTML = "";
+
+      MOODS.forEach((m) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "mood-btn" + (currentMood === m.emoji ? " selected" : "");
+        btn.textContent = m.emoji;
+        btn.title = m.label;
+        btn.addEventListener("click", () => setMood(m.emoji));
+        row.appendChild(btn);
+      });
+    }
+
+    function setMood(emoji) {
+      const dateKey = noteDateInput.value || todayKey;
+      if (dailyMoods[dateKey] === emoji) {
+        delete dailyMoods[dateKey];
+      } else {
+        dailyMoods[dateKey] = emoji;
+      }
+      safeSet("dailyMoods", JSON.stringify(dailyMoods));
+      document.getElementById("noteStatus").textContent = "Saved";
+      renderMoods();
+      renderHeatmap();
+    }
+
+    function updateStats() {
+      const today = formatDate(new Date());
+      const total = habits.length;
+      const completed = habits.filter((h) => h.history.includes(today)).length;
+      const percent = total === 0 ? 0 : Math.round((completed / total) * 100);
+
+      document.getElementById("progressText").textContent =
+        total === 0 ? "Add a habit to get started" : `${completed} of ${total} completed`;
+      document.getElementById("progressPercent").textContent = total === 0 ? "" : `${percent}%`;
+      document.getElementById("progressFill").style.width = `${percent}%`;
+
+      document.getElementById("celebrationBanner").classList.toggle(
+        "show",
+        total > 0 && completed === total
+      );
+
+      const last7Keys = getLastNDays(7).map((d) => d.key);
+      const target7 = habits.reduce((sum, h) => sum + h.weeklyGoal, 0);
+      const done7 = habits.reduce((sum, h) => {
+        const count = last7Keys.filter((k) => h.history.includes(k)).length;
+        return sum + Math.min(count, h.weeklyGoal);
+      }, 0);
+      const weekRate = target7 === 0 ? 0 : Math.round((done7 / target7) * 100);
+      const bestStreak = habits.reduce(
+        (max, h) => Math.max(max, calculateBestStreak(h.history)),
+        0
+      );
+
+      document.getElementById("statToday").textContent = `${completed}/${total}`;
+      document.getElementById("statWeek").textContent = `${weekRate}%`;
+      document.getElementById("statBest").textContent = `🔥 ${bestStreak}`;
+    }
+
+    function renderDaySummary() {
+      const dateKey = noteDateInput.value || formatDate(new Date());
+      const doneThatDay = habits
+        .filter((h) => h.history.includes(dateKey))
+        .map((h) => `${h.emoji} ${h.name}`);
+
+      const summaryEl = document.getElementById("daySummary");
+      if (habits.length === 0) {
+        summaryEl.textContent = "Add habits above to see your daily summary here.";
+      } else if (doneThatDay.length === 0) {
+        summaryEl.textContent = `0 of ${habits.length} habits completed on ${dateKey}.`;
+      } else {
+        summaryEl.textContent = `Completed (${doneThatDay.length}/${habits.length}): ${doneThatDay.join(", ")}`;
+      }
+    }
+
+    function loadNoteForDate() {
+      const dateKey = noteDateInput.value || formatDate(new Date());
+      document.getElementById("dailyNote").value = dailyNotes[dateKey] || "";
+      document.getElementById("noteStatus").textContent = "";
+      renderMoods();
+      renderDaySummary();
+      renderHeatmap();
+    }
+
+    function renderHabits() {
+      renderFilters();
+      const today = formatDate(new Date());
+      const last7Days = getLastNDays(7);
+      const last7Keys = last7Days.map((d) => d.key);
+      const list = document.getElementById("habitList");
+      list.innerHTML = "";
+
+      let visibleCount = 0;
+
+      habits.forEach((habit, index) => {
+        if (activeFilter !== "All" && habit.category !== activeFilter) return;
+        visibleCount++;
+
+        const isDoneToday = habit.history.includes(today);
+        const li = document.createElement("li");
+        li.style.setProperty("--habit-color", habit.color);
+        if (isDoneToday) li.classList.add("done");
+
+        const topRow = document.createElement("div");
+        topRow.className = "habit-top";
+
+        const left = document.createElement("div");
+        left.className = "habit-left";
+
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.className = "vivo-check";
+        checkbox.checked = isDoneToday;
+        checkbox.addEventListener("change", () => toggleHabitDate(index, today));
+
+        const emojiSpan = document.createElement("span");
+        emojiSpan.className = "habit-emoji";
+        emojiSpan.textContent = habit.emoji;
+
+        const nameSpan = document.createElement("span");
+        nameSpan.className = "habit-name";
+        nameSpan.textContent = habit.name;
+
+        const tagSpan = document.createElement("span");
+        tagSpan.className = "cat-tag";
+        tagSpan.textContent = habit.category;
+
+        left.appendChild(checkbox);
+        left.appendChild(emojiSpan);
+        left.appendChild(nameSpan);
+        left.appendChild(tagSpan);
+
+        const right = document.createElement("div");
+        right.className = "habit-right";
+
+        if (habit.weeklyGoal < 7) {
+          const doneThisWeek = last7Keys.filter((k) => habit.history.includes(k)).length;
+          const met = doneThisWeek >= habit.weeklyGoal;
+          const goalSpan = document.createElement("span");
+          goalSpan.className = "goal-badge" + (met ? " met" : "");
+          goalSpan.textContent = `${met ? "✓ " : ""}${doneThisWeek}/${habit.weeklyGoal} wk`;
+          right.appendChild(goalSpan);
+        } else {
+          const streakSpan = document.createElement("span");
+          streakSpan.className = "streak";
+          streakSpan.textContent = `🔥 ${calculateStreak(habit.history)}`;
+          right.appendChild(streakSpan);
+        }
+
+        const editBtn = document.createElement("button");
+        editBtn.type = "button";
+        editBtn.className = "edit-btn";
+        editBtn.textContent = "✎";
+        editBtn.title = "Rename habit";
+        editBtn.addEventListener("click", () => openEditModal(index));
+
+        const deleteBtn = document.createElement("button");
+        deleteBtn.type = "button";
+        deleteBtn.className = "delete-btn";
+        deleteBtn.textContent = "×";
+        deleteBtn.title = "Delete habit";
+        deleteBtn.addEventListener("click", () => deleteHabit(index));
+
+        right.appendChild(editBtn);
+        right.appendChild(deleteBtn);
+
+        topRow.appendChild(left);
+        topRow.appendChild(right);
+
+        const dotsRow = document.createElement("div");
+        dotsRow.className = "week-dots";
+
+        last7Days.forEach((day) => {
+          const dot = document.createElement("button");
+          dot.type = "button";
+          dot.className = "day-dot";
+          dot.textContent = day.label;
+          dot.title = day.key;
+          if (habit.history.includes(day.key)) dot.classList.add("completed");
+          if (day.key === today) dot.classList.add("today");
+          dot.addEventListener("click", () => toggleHabitDate(index, day.key));
+          dotsRow.appendChild(dot);
+        });
+
+        li.appendChild(topRow);
+        li.appendChild(dotsRow);
+        list.appendChild(li);
+      });
+
+      if (visibleCount === 0 && habits.length > 0) {
+        const empty = document.createElement("div");
+        empty.className = "empty-msg";
+        empty.textContent = `No habits in ${activeFilter} yet.`;
+        list.appendChild(empty);
+      }
+
+      updateStats();
+      renderDaySummary();
+      renderHeatmap();
+    }
+
+    function addHabit() {
+      const input = document.getElementById("habitInput");
+      const name = input.value.trim();
+      if (name === "") return;
+
+      habits.push({
+        name: name,
+        category: document.getElementById("categorySelect").value,
+        emoji: document.getElementById("emojiSelect").value,
+        color: selectedColor,
+        weeklyGoal: Number(document.getElementById("goalSelect").value),
+        history: []
+      });
+      input.value = "";
+      saveAndRender();
+    }
+
+    function toggleHabitDate(index, dateKey) {
+      const history = habits[index].history;
+      const pos = history.indexOf(dateKey);
+      if (pos === -1) {
+        history.push(dateKey);
+      } else {
+        history.splice(pos, 1);
+      }
+      saveAndRender();
+    }
+
+    function openEditModal(index) {
+      editingIndex = index;
+      const input = document.getElementById("editHabitInput");
+      input.value = habits[index].name;
+      document.getElementById("editModal").classList.add("open");
+      input.focus();
+    }
+
+    function closeEditModal() {
+      editingIndex = null;
+      document.getElementById("editModal").classList.remove("open");
+    }
+
+    function saveHabitRename() {
+      if (editingIndex === null) return;
+      const trimmed = document.getElementById("editHabitInput").value.trim();
+      if (trimmed !== "") {
+        habits[editingIndex].name = trimmed;
+        saveAndRender();
+      }
+      closeEditModal();
+    }
+
+    function deleteHabit(index) {
+      const [removed] = habits.splice(index, 1);
+      lastDeleted = { habit: removed, index: index };
+      saveAndRender();
+      showToast(`Deleted "${removed.name}"`, true);
+    }
+
+    function undoDelete() {
+      if (!lastDeleted) return;
+      habits.splice(lastDeleted.index, 0, lastDeleted.habit);
+      lastDeleted = null;
+      clearTimeout(toastTimer);
+      document.getElementById("toast").classList.remove("show");
+      saveAndRender();
+    }
+
+    function updateKeyButton() {
+      const hasKey = Boolean(safeGet("geminiApiKey"));
+      document.getElementById("keyBtn").textContent = hasKey ? "🔑 AI Connected" : "⚙️ AI Key";
+    }
+
+    function openKeyModal() {
+      const input = document.getElementById("apiKeyInput");
+      input.value = safeGet("geminiApiKey", "");
+      document.getElementById("keyModal").classList.add("open");
+      input.focus();
+    }
+
+    function closeKeyModal() {
+      document.getElementById("keyModal").classList.remove("open");
+    }
+
+    function saveApiKey() {
+      const trimmed = document.getElementById("apiKeyInput").value.trim();
+      if (trimmed === "") {
+        safeRemove("geminiApiKey");
+        showToast("Switched to offline Smart Summary mode");
+      } else {
+        safeSet("geminiApiKey", trimmed);
+        showToast("Gemini API key saved privately");
+      }
+      updateKeyButton();
+      closeKeyModal();
+    }
+
+    function buildLocalSummary(dateKey, done, missed, mood) {
+      if (habits.length === 0) {
+        return "Add a few habits first, then tap Generate AI Note for a personalized daily reflection.";
+      }
+      const rate = Math.round((done.length / habits.length) * 100);
+      const moodLine = mood ? `Mood logged: ${mood}. ` : "";
+
+      if (rate === 100) {
+        return `${moodLine}Perfect day (${done.length}/${habits.length})! You completed ${done.map((h) => h.name).join(", ")}. Keep this momentum rolling into tomorrow.`;
+      }
+      if (done.length === 0) {
+        return `${moodLine}Quiet day on ${dateKey} with 0/${habits.length} habits checked off. Pick just one easy win—like ${missed[0].name}—to restart strong tomorrow.`;
+      }
+      const doneNames = done.map((h) => h.name).join(", ");
+      const nextFocus = missed[0] ? ` Tomorrow, try prioritizing ${missed[0].name}.` : "";
+      return `${moodLine}Solid progress (${done.length}/${habits.length}, ${rate}%): you finished ${doneNames}.${nextFocus}`;
+    }
+
+    async function generateAINote() {
+      const dateKey = noteDateInput.value || todayKey;
+      const done = habits.filter((h) => h.history.includes(dateKey));
+      const missed = habits.filter((h) => !h.history.includes(dateKey));
+      const mood = dailyMoods[dateKey] || "";
+      const apiKey = safeGet("geminiApiKey");
+
+      const aiBtn = document.getElementById("aiBtn");
+      const noteEl = document.getElementById("dailyNote");
+      const statusEl = document.getElementById("noteStatus");
+
+      statusEl.textContent = "";
+      aiBtn.disabled = true;
+      aiBtn.textContent = "✨ Writing note...";
+
+      let generated = "";
+
+      if (apiKey && habits.length > 0) {
+        const promptText = [
+          `Write a warm, concise daily journal summary and one practical tip for tomorrow (3-4 sentences max, plain text, no bullet points) based on this habit tracker data for ${dateKey}:`,
+          `- Completed (${done.length}/${habits.length}): ${done.map((h) => `${h.name} (streak: ${calculateStreak(h.history)}d)`).join(", ") || "None"}`,
+          `- Missed: ${missed.map((h) => h.name).join(", ") || "None"}`,
+          `- Mood: ${mood || "Not logged"}`
+        ].join("\n");
+
+        try {
+          const res = await fetch(
+            "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",
+            {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                "x-goog-api-key": apiKey
+              },
+              body: JSON.stringify({
+                contents: [{ parts: [{ text: promptText }] }]
+              })
+            }
+          );
+          const data = await res.json();
+          generated = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || "";
+          if (!generated) throw new Error("Empty response");
+        } catch {
+          generated = buildLocalSummary(dateKey, done, missed, mood);
+          statusEl.textContent = "Offline or key error — used Smart Summary";
+        }
+      } else {
+        generated = buildLocalSummary(dateKey, done, missed, mood);
+      }
+
+      noteEl.value = generated;
+      dailyNotes[dateKey] = generated;
+      safeSet("dailyNotes", JSON.stringify(dailyNotes));
+      if (!statusEl.textContent) {
+        statusEl.textContent = apiKey ? "Saved (Gemini AI)" : "Saved (Smart Summary)";
+      }
+
+      aiBtn.disabled = false;
+      aiBtn.textContent = "✨ Generate AI Note";
+    }
+
+    function buildLocalWeeklyReview(stats) {
+      if (!stats || habits.length === 0) {
+        return "Add a few habits and track them for a couple of days to unlock your weekly review.";
+      }
+      const moodSummary = stats.moods.length
+        ? `Moods logged this week: ${stats.moods.join(" ")}.`
+        : "No moods logged this week yet.";
+
+      return [
+        `7-Day Goal Score: ${stats.weekRate}% (${stats.totalDone} total check-ins).`,
+        `Strongest habit: ${stats.strongest.emoji} ${stats.strongest.name} (${stats.strongest.count}/${stats.strongest.goal} days).`,
+        `Needs focus: ${stats.weakest.emoji} ${stats.weakest.name} (${stats.weakest.count}/${stats.weakest.goal} days).`,
+        `Best day: ${stats.bestDay.key} (${stats.bestDay.count}/${habits.length} done). ${moodSummary}`
+      ].join("\n");
+    }
+
+    async function generateWeeklyAIReview() {
+      const box = document.getElementById("weeklyReviewBox");
+      const btn = document.getElementById("weeklyBtn");
+
+      if (habits.length === 0) {
+        box.textContent = buildLocalWeeklyReview(null);
+        box.classList.remove("empty");
+        return;
+      }
+
+      const last7Keys = getLastNDays(7).map((d) => d.key);
+      const perHabit = habits.map((h) => {
+        const count = last7Keys.filter((k) => h.history.includes(k)).length;
+        return {
+          name: h.name,
+          emoji: h.emoji,
+          count,
+          goal: h.weeklyGoal,
+          ratio: count / h.weeklyGoal
+        };
+      });
+
+      const sorted = [...perHabit].sort((a, b) => b.ratio - a.ratio);
+      const strongest = sorted[0];
+      const weakest = sorted[sorted.length - 1];
+
+      const perDay = last7Keys.map((key) => ({
+        key,
+        count: habits.filter((h) => h.history.includes(key)).length
+      }));
+      const bestDay = perDay.reduce((best, d) => (d.count > best.count ? d : best), perDay[0]);
+
+      const target7 = perHabit.reduce((sum, h) => sum + h.goal, 0);
+      const cappedDone = perHabit.reduce((sum, h) => sum + Math.min(h.count, h.goal), 0);
+      const totalDone = perHabit.reduce((sum, h) => sum + h.count, 0);
+      const weekRate = target7 === 0 ? 0 : Math.round((cappedDone / target7) * 100);
+      const moods = last7Keys.map((k) => dailyMoods[k]).filter(Boolean);
+
+      const stats = { weekRate, totalDone, strongest, weakest, bestDay, moods };
+      const apiKey = safeGet("geminiApiKey");
+
+      btn.disabled = true;
+      btn.textContent = "✨ Analyzing...";
+
+      let review = "";
+
+      if (apiKey) {
+        const promptText = [
+          "Write a friendly, motivating weekly habit review in 4-5 concise sentences (plain text, no markdown bullets). Mention the biggest win, any pattern between habits and mood, and one simple focus for next week:",
+          `- Overall 7-day goal score: ${weekRate}% (${totalDone} total completions)`,
+          `- Habit breakdown: ${perHabit.map((h) => `${h.name}: ${h.count}/${h.goal}`).join(", ")}`,
+          `- Best day: ${bestDay.key} (${bestDay.count}/${habits.length} done)`,
+          `- Moods logged: ${moods.join(" ") || "None"}`
+        ].join("\n");
+
+        try {
+          const res = await fetch(
+            "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",
+            {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                "x-goog-api-key": apiKey
+              },
+              body: JSON.stringify({
+                contents: [{ parts: [{ text: promptText }] }]
+              })
+            }
+          );
+          const data = await res.json();
+          review = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || "";
+          if (!review) throw new Error("Empty response");
+        } catch {
+          review = buildLocalWeeklyReview(stats);
+        }
+      } else {
+        review = buildLocalWeeklyReview(stats);
+      }
+
+      box.textContent = review;
+      box.classList.remove("empty");
+      safeSet("lastWeeklyReview", review);
+
+      btn.disabled = false;
+      btn.textContent = "✨ Review 7 Days";
+    }
+
+    function exportHabits() {
+      const payload = { habits, dailyNotes, dailyMoods };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "habits-backup.json";
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("Backup exported");
+    }
+
+    function importHabits(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const data = JSON.parse(e.target.result);
+          const list = Array.isArray(data) ? data : data.habits;
+          const valid =
+            Array.isArray(list) &&
+            list.every((h) => typeof h.name === "string" && Array.isArray(h.history));
+          if (!valid) throw new Error("Invalid backup");
+
+          habits = list.map(normalizeHabit);
+
+          if (!Array.isArray(data)) {
+            if (data.dailyNotes && typeof data.dailyNotes === "object") {
+              dailyNotes = data.dailyNotes;
+              safeSet("dailyNotes", JSON.stringify(dailyNotes));
+            }
+            if (data.dailyMoods && typeof data.dailyMoods === "object") {
+              dailyMoods = data.dailyMoods;
+              safeSet("dailyMoods", JSON.stringify(dailyMoods));
+            }
+          }
+
+          saveAndRender();
+          loadNoteForDate();
+          showToast("Backup imported successfully");
+        } catch {
+          showToast("Invalid backup file — please choose a .json export");
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = "";
+    }
+
+    // Event bindings
+    document.getElementById("themeBtn").addEventListener("click", toggleTheme);
+    document.getElementById("addBtn").addEventListener("click", addHabit);
+    document.getElementById("habitInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") addHabit();
+    });
+    document.getElementById("aiBtn").addEventListener("click", generateAINote);
+    document.getElementById("keyBtn").addEventListener("click", openKeyModal);
+    document.getElementById("weeklyBtn").addEventListener("click", generateWeeklyAIReview);
+    document.getElementById("exportBtn").addEventListener("click", exportHabits);
+    document.getElementById("importBtn").addEventListener("click", () => {
+      document.getElementById("importFile").click();
+    });
+    document.getElementById("importFile").addEventListener("change", importHabits);
+    document.getElementById("toastUndoBtn").addEventListener("click", undoDelete);
+
+    document.getElementById("cancelEditBtn").addEventListener("click", closeEditModal);
+    document.getElementById("saveEditBtn").addEventListener("click", saveHabitRename);
+    document.getElementById("editHabitInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") saveHabitRename();
+      if (e.key === "Escape") closeEditModal();
+    });
+    document.getElementById("editModal").addEventListener("click", (e) => {
+      if (e.target.id === "editModal") closeEditModal();
+    });
+
+    document.getElementById("cancelKeyBtn").addEventListener("click", closeKeyModal);
+    document.getElementById("saveKeyBtn").addEventListener("click", saveApiKey);
+    document.getElementById("apiKeyInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") saveApiKey();
+      if (e.key === "Escape") closeKeyModal();
+    });
+    document.getElementById("keyModal").addEventListener("click", (e) => {
+      if (e.target.id === "keyModal") closeKeyModal();
+    });
+
+    noteDateInput.addEventListener("change", loadNoteForDate);
+    document.getElementById("dailyNote").addEventListener("input", (e) => {
+      const dateKey = noteDateInput.value;
+      const text = e.target.value;
+      if (text.trim() === "") {
+        delete dailyNotes[dateKey];
+      } else {
+        dailyNotes[dateKey] = text;
+      }
+      safeSet("dailyNotes", JSON.stringify(dailyNotes));
+      document.getElementById("noteStatus").textContent = "Saved";
+    });
+
+    const savedWeeklyReview = safeGet("lastWeeklyReview");
+    if (savedWeeklyReview) {
+      const box = document.getElementById("weeklyReviewBox");
+      box.textContent = savedWeeklyReview;
+      box.classList.remove("empty");
+    }
+
+    applyTheme(safeGet("theme", "light"));
+    updateKeyButton();
+    renderColorPicker();
+    renderHabits();
+    loadNoteForDate();
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
