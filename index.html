@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Daily Habits — Vivo-Style Habit Tracker</title>
+  <title>Daily Habits — Vivo-Style Habit Tracker</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" href="icon-192.png" type="image/png" />
   <link rel="apple-touch-icon" href="icon-192.png" />
-  <meta name="theme-color" content="#415fff" />
+  <meta id="themeColorMeta" name="theme-color" content="#f4f6fb" />
   <style>
     :root {
       --bg: #f4f6fb;
@@ -244,11 +244,13 @@
     }
     .habit-top {
       display: flex;
-      align-items: center;
+      align-items: flex-start;
       justify-content: space-between;
       gap: 8px;
     }
-    .habit-left { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; }
+    .habit-left { display: flex; align-items: flex-start; gap: 8px; flex: 1; min-width: 0; }
+    .habit-info { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+    .habit-title-row { display: flex; align-items: center; gap: 6px; min-width: 0; }
     .habit-right { display: flex; align-items: center; gap: 2px; flex-shrink: 0; }
     .vivo-check {
       appearance: none;
@@ -309,10 +311,16 @@
     }
     .edit-btn { color: var(--muted); font-size: 14px; }
     .delete-btn { color: #ef4444; font-size: 18px; }
-    .week-dots { display: flex; gap: 6px; padding-left: 30px; flex-wrap: wrap; }
+    .week-dots {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 30px));
+      gap: 6px;
+      padding-left: 0;
+      margin-top: 2px;
+    }
     .day-dot {
-      width: 28px;
-      height: 28px;
+      width: 100%;
+      aspect-ratio: 1;
       border: none;
       border-radius: 50%;
       background: var(--dot-bg);
@@ -848,8 +856,11 @@
     }
 
     function applyTheme(theme) {
-      document.body.classList.toggle("dark", theme === "dark");
-      document.getElementById("themeBtn").textContent = theme === "dark" ? "☀️" : "🌙";
+      const isDark = theme === "dark";
+      document.body.classList.toggle("dark", isDark);
+      document.getElementById("themeBtn").textContent = isDark ? "☀️" : "🌙";
+      const meta = document.getElementById("themeColorMeta");
+      if (meta) meta.setAttribute("content", isDark ? "#0c0e14" : "#f4f6fb");
     }
 
     function toggleTheme() {
@@ -1107,10 +1118,18 @@
         tagSpan.className = "cat-tag";
         tagSpan.textContent = habit.category;
 
+        const infoWrap = document.createElement("div");
+        infoWrap.className = "habit-info";
+        const titleRow = document.createElement("div");
+        titleRow.className = "habit-title-row";
+        titleRow.appendChild(emojiSpan);
+        titleRow.appendChild(nameSpan);
+        infoWrap.appendChild(titleRow);
+        infoWrap.appendChild(tagSpan);
+        tagSpan.style.alignSelf = "flex-start";
+
         left.appendChild(checkbox);
-        left.appendChild(emojiSpan);
-        left.appendChild(nameSpan);
-        left.appendChild(tagSpan);
+        left.appendChild(infoWrap);
 
         const right = document.createElement("div");
         right.className = "habit-right";
